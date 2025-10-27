@@ -1,4 +1,5 @@
 import 'package:flutter_liveness_detection_randomized_plugin/index.dart';
+import 'package:flutter_liveness_detection_randomized_plugin/src/models/liveness_detection_ui_config.dart';
 
 class FlutterLivenessDetectionRandomizedPlugin {
   FlutterLivenessDetectionRandomizedPlugin._privateConstructor();
@@ -13,19 +14,19 @@ class FlutterLivenessDetectionRandomizedPlugin {
   Future<String?> livenessDetection({
     required BuildContext context,
     required LivenessDetectionConfig config,
+    LivenessDetectionUiConfig? uiConfig,
     required bool isEnableSnackBar,
     required bool shuffleListWithSmileLast,
     required bool showCurrentStep,
-    required bool isDarkMode,
   }) async {
     final String? capturedFacePath = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => LivenessDetectionView(
           config: config,
+          uiConfig: uiConfig,
           isEnableSnackBar: isEnableSnackBar,
           shuffleListWithSmileLast: shuffleListWithSmileLast,
           showCurrentStep: showCurrentStep,
-          isDarkMode: isDarkMode,
         ),
       ),
     );

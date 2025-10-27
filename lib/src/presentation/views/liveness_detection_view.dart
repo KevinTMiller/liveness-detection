@@ -6,6 +6,8 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import '../../models/liveness_detection_ui_config.dart';
+
 List<CameraDescription> availableCams = [];
 
 class LivenessDetectionView extends StatefulWidget {
@@ -13,13 +15,13 @@ class LivenessDetectionView extends StatefulWidget {
   final bool isEnableSnackBar;
   final bool shuffleListWithSmileLast;
   final bool showCurrentStep;
-  final bool isDarkMode;
+  final LivenessDetectionUiConfig? uiConfig;
 
   const LivenessDetectionView({
     super.key,
     required this.config,
+    this.uiConfig,
     required this.isEnableSnackBar,
-    this.isDarkMode = true,
     this.showCurrentStep = false,
     this.shuffleListWithSmileLast = true,
   });
@@ -371,8 +373,6 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
   }) async {
     if (_isProcessingStep) return;
 
-    debugPrint('Current Step: $step');
-
     switch (step) {
       case LivenessDetectionStep.blink:
         await _handlingBlinkStep(face: face, step: step);
@@ -431,20 +431,29 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
     }
   }
 
+  void _showSnackBar(String message) {
+    final snackBar = SnackBar(
+      content: Text(message),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
   void _onDetectionCompleted({XFile? imgToReturn}) async {
-    final String? imgPath = imgToReturn?.path;
-    final File imageFile = File(imgPath ?? "");
+    if (imgToReturn == null) {
+      if (widget.isEnableSnackBar) {
+        _showSnackBar(
+            'Verification of liveness detection failed, please try again. (Exceeds time limit ${widget.config.durationLivenessVerify ?? 45} second.)');
+      }
+      return Navigator.of(context).pop(null);
+    }
+    final String imgPath = imgToReturn.path;
+    final File imageFile = File(imgPath);
     final int fileSizeInBytes = await imageFile.length();
     final double sizeInKb = fileSizeInBytes / 1024;
     debugPrint('Image result size : ${sizeInKb.toStringAsFixed(2)} KB');
     if (widget.isEnableSnackBar) {
-      final snackBar = SnackBar(
-        content: Text(imgToReturn == null
-            ? 'Verification of liveness detection failed, please try again. (Exceeds time limit ${widget.config.durationLivenessVerify ?? 45} second.)'
-            : 'Verification of liveness detection success!'),
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+      _showSnackBar("Verification of liveness detection success!");
     }
     if (!mounted) return;
     Navigator.of(context).pop(imgPath);
@@ -489,7 +498,7 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: widget.isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: widget.uiConfig?.backgroundColor ?? Colors.black,
       body: _buildBody(),
     );
   }
@@ -501,7 +510,6 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
             ? _buildDetectionBody()
             : LivenessDetectionTutorialScreen(
                 duration: widget.config.durationLivenessVerify ?? 45,
-                isDarkMode: widget.isDarkMode,
                 onStartTap: () {
                   if (mounted) setState(() => _isInfoStepCompleted = true);
                   _startLiveFeed();
@@ -522,13 +530,12 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
         Container(
           height: MediaQuery.of(context).size.height,
           width: MediaQuery.of(context).size.width,
-          color: widget.isDarkMode ? Colors.black : Colors.white,
+          color: widget.uiConfig?.backgroundColor ?? Colors.black,
         ),
         LivenessDetectionStepOverlayWidget(
           cameraController: _cameraController,
           duration: widget.config.durationLivenessVerify,
           showDurationUiText: widget.config.showDurationUiText,
-          isDarkMode: widget.isDarkMode,
           isFaceDetected: _faceDetectedState,
           camera: CameraPreview(_cameraController!),
           key: _stepsKey,
@@ -536,6 +543,7 @@ class _LivenessDetectionScreenState extends State<LivenessDetectionView> {
               ? customizedLivenessLabel(widget.config.customizedLabel!)
               : stepLiveness,
           showCurrentStep: widget.showCurrentStep,
+          uiConfig: widget.uiConfig,
           onCompleted: () => Future.delayed(
             const Duration(milliseconds: 500),
             () => _takePicture(),

@@ -2,13 +2,9 @@ import 'package:flutter_liveness_detection_randomized_plugin/index.dart';
 
 class LivenessDetectionTutorialScreen extends StatefulWidget {
   final VoidCallback onStartTap;
-  final bool isDarkMode;
   final int? duration;
   const LivenessDetectionTutorialScreen(
-      {super.key,
-      required this.onStartTap,
-      this.isDarkMode = false,
-      required this.duration});
+      {super.key, required this.onStartTap, required this.duration});
 
   @override
   State<LivenessDetectionTutorialScreen> createState() =>
@@ -25,7 +21,7 @@ class _LivenessDetectionTutorialScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: widget.isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: Colors.black,
       body: SafeArea(
         minimum: const EdgeInsets.all(12),
         child: Column(
@@ -36,12 +32,12 @@ class _LivenessDetectionTutorialScreenState
             const SizedBox(
               height: 16,
             ),
-            Text(
+            const Text(
               'Liveness Detection - Tutorial',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
-                color: widget.isDarkMode ? Colors.white : Colors.black,
+                color: Colors.white,
               ),
             ),
             const SizedBox(
@@ -52,17 +48,7 @@ class _LivenessDetectionTutorialScreenState
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: widget.isDarkMode ? Colors.black87 : Colors.white,
-                boxShadow: !widget.isDarkMode
-                    ? [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
-                          spreadRadius: 5,
-                          blurRadius: 7,
-                          offset: const Offset(0, 3),
-                        ),
-                      ]
-                    : null,
+                color: Colors.black87,
               ),
               child: Column(
                 children: [
@@ -72,22 +58,18 @@ class _LivenessDetectionTutorialScreenState
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                     subtitle: Text(
                       "Make sure you are in an area that has sufficient lighting and that your ears are not covered by anything",
-                      style: TextStyle(
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                      style: TextStyle(color: Colors.white),
                     ),
                     title: Text(
                       "Sufficient Lighting",
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                   ),
                   ListTile(
@@ -96,22 +78,18 @@ class _LivenessDetectionTutorialScreenState
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                     subtitle: Text(
                       "Hold the phone at eye level and look straight at the camera",
-                      style: TextStyle(
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                      style: TextStyle(color: Colors.white),
                     ),
                     title: Text(
                       "Straight Ahead View",
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                   ),
                   ListTile(
@@ -120,22 +98,18 @@ class _LivenessDetectionTutorialScreenState
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                     subtitle: Text(
                       "The time limit given for the liveness detection system verification process is ${widget.duration ?? 45} seconds",
-                      style: TextStyle(
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                      style: TextStyle(color: Colors.white),
                     ),
                     title: Text(
                       "Time Limit Verification",
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.white),
                     ),
                   )
                 ],
@@ -146,10 +120,8 @@ class _LivenessDetectionTutorialScreenState
             ),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    widget.isDarkMode ? Colors.black87 : Colors.white,
-                foregroundColor:
-                    widget.isDarkMode ? Colors.white : Colors.black,
+                backgroundColor: Colors.black87,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),

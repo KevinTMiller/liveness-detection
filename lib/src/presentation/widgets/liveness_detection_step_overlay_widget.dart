@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_liveness_detection_randomized_plugin/index.dart';
 import 'package:flutter_liveness_detection_randomized_plugin/src/presentation/widgets/circular_progress_widget/circular_progress_widget.dart';
 import 'package:lottie/lottie.dart';
+import '../../models/liveness_detection_ui_config.dart';
 
 class LivenessDetectionStepOverlayWidget extends StatefulWidget {
   final List<LivenessDetectionStepItem> steps;
@@ -10,9 +11,9 @@ class LivenessDetectionStepOverlayWidget extends StatefulWidget {
   final CameraController? cameraController;
   final bool isFaceDetected;
   final bool showCurrentStep;
-  final bool isDarkMode;
   final bool showDurationUiText;
   final int? duration;
+  final LivenessDetectionUiConfig? uiConfig;
 
   const LivenessDetectionStepOverlayWidget({
     super.key,
@@ -22,9 +23,9 @@ class LivenessDetectionStepOverlayWidget extends StatefulWidget {
     required this.cameraController,
     required this.isFaceDetected,
     this.showCurrentStep = false,
-    this.isDarkMode = true,
     this.showDurationUiText = false,
     this.duration,
+    this.uiConfig,
   });
 
   @override
@@ -35,6 +36,9 @@ class LivenessDetectionStepOverlayWidget extends StatefulWidget {
 class LivenessDetectionStepOverlayWidgetState
     extends State<LivenessDetectionStepOverlayWidget> {
   int get currentIndex => _currentIndex;
+
+  LivenessDetectionUiConfig get _ui =>
+      widget.uiConfig ?? const LivenessDetectionUiConfig();
 
   bool _isLoading = false;
   int _currentIndex = 0;
@@ -105,8 +109,8 @@ class LivenessDetectionStepOverlayWidgetState
     }
 
     return CircularProgressWidget(
-      unselectedColor: Colors.grey,
-      selectedColor: Colors.green,
+      unselectedColor: _ui.progressUnselectedColor,
+      selectedColor: _ui.progressSelectedColor,
       heightLine: _heightLine,
       current: _currentStepIndicator,
       maxStep: _indicatorMaxStep,
@@ -191,7 +195,7 @@ class LivenessDetectionStepOverlayWidgetState
         margin: const EdgeInsets.all(12),
         height: double.infinity,
         width: double.infinity,
-        color: Colors.transparent,
+        color: _ui.overlayBackgroundColor,
         child: Stack(
           children: [
             GestureDetector(
@@ -202,37 +206,23 @@ class LivenessDetectionStepOverlayWidgetState
                       children: [
                         Text(
                           'Back',
-                          style: TextStyle(
-                              color: widget.isDarkMode
-                                  ? Colors.white
-                                  : Colors.black),
+                          style: _ui.backTextStyle,
                         ),
                         Visibility(
                           replacement: const SizedBox.shrink(),
                           visible: widget.showDurationUiText,
                           child: Text(
                             _getRemainingTimeText(_remainingDuration),
-                            style: TextStyle(
-                              color: widget.isDarkMode
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: _ui.timerTextStyle,
                           ),
                         ),
                         Text(
                           stepCounter,
-                          style: TextStyle(
-                              color: widget.isDarkMode
-                                  ? Colors.white
-                                  : Colors.black),
+                          style: _ui.stepCounterTextStyle,
                         )
                       ],
                     )
-                  : Text('Back',
-                      style: TextStyle(
-                          color:
-                              widget.isDarkMode ? Colors.white : Colors.black)),
+                  : Text('Back', style: _ui.backTextStyle),
             ),
             _buildBody(),
           ],
@@ -257,7 +247,7 @@ class LivenessDetectionStepOverlayWidgetState
           child: _buildStepPageView(),
         ),
         const SizedBox(height: 16),
-        widget.isDarkMode ? _buildLoaderDarkMode() : _buildLoaderLightMode(),
+        _buildLoader(),
       ],
     );
   }
@@ -284,31 +274,24 @@ class LivenessDetectionStepOverlayWidgetState
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SizedBox(
-          child: widget.isDarkMode
-              ? LottieBuilder.asset(
+          child: ColorFiltered(
+              colorFilter: ColorFilter.mode(
                   widget.isFaceDetected
-                      ? 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-detected.json'
-                      : 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-id-anim.json',
-                  height: widget.isFaceDetected ? 32 : 22,
-                  width: widget.isFaceDetected ? 32 : 22,
-                )
-              : ColorFiltered(
-                  colorFilter: ColorFilter.mode(
-                      widget.isFaceDetected ? Colors.green : Colors.black,
-                      BlendMode.modulate),
-                  child: LottieBuilder.asset(
-                    widget.isFaceDetected
-                        ? 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-detected.json'
-                        : 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-id-anim.json',
-                    height: widget.isFaceDetected ? 32 : 22,
-                    width: widget.isFaceDetected ? 32 : 22,
-                  )),
+                      ? _ui.faceDetectedTintColor
+                      : _ui.faceNotDetectedTintColor,
+                  BlendMode.modulate),
+              child: LottieBuilder.asset(
+                widget.isFaceDetected
+                    ? 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-detected.json'
+                    : 'packages/flutter_liveness_detection_randomized_plugin/src/core/assets/face-id-anim.json',
+                height: widget.isFaceDetected ? 32 : 22,
+                width: widget.isFaceDetected ? 32 : 22,
+              )),
         ),
         const SizedBox(width: 16),
         Text(
           widget.isFaceDetected ? 'User Face Found' : 'User Face Not Found...',
-          style:
-              TextStyle(color: widget.isDarkMode ? Colors.white : Colors.black),
+          style: _ui.faceStatusTextStyle,
         ),
       ],
     );
@@ -334,7 +317,7 @@ class LivenessDetectionStepOverlayWidgetState
       padding: const EdgeInsets.all(10),
       child: Container(
         decoration: BoxDecoration(
-          color: widget.isDarkMode ? Colors.black : Colors.white,
+          color: _ui.stepContainerBackgroundColor,
           borderRadius: BorderRadius.circular(20),
         ),
         alignment: Alignment.center,
@@ -343,28 +326,16 @@ class LivenessDetectionStepOverlayWidgetState
         child: Text(
           widget.steps[index].title,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: widget.isDarkMode ? Colors.white : Colors.black,
-            fontSize: 24,
-            fontWeight: FontWeight.w500,
-          ),
+          style: _ui.stepTitleTextStyle,
         ),
       ),
     );
   }
 
-  Widget _buildLoaderDarkMode() {
+  Widget _buildLoader() {
     return Center(
       child: CupertinoActivityIndicator(
-        color: !_isLoading ? Colors.transparent : Colors.white,
-      ),
-    );
-  }
-
-  Widget _buildLoaderLightMode() {
-    return Center(
-      child: CupertinoActivityIndicator(
-        color: _isLoading ? Colors.transparent : Colors.white,
+        color: !_isLoading ? _ui.transparentColor : _ui.loaderColor,
       ),
     );
   }
